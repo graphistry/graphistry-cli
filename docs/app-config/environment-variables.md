@@ -291,6 +291,15 @@ session-based route.
 > fail-closed) — the same secure default as every other distribution. Set it only if a separate
 > different-origin frontend needs browser-side API/socket access.
 
+**A proxy in front that rewrites `Host` is the other case that needs it.** The visualization socket
+accepts a browser whose `Origin` matches the request's `Host` or `X-Forwarded-Host`. If a load balancer
+or reverse proxy replaces `Host` with an internal name and does not pass the public name in
+`X-Forwarded-Host`, same-site pages look cross-site after the upgrade: the graph page loads but its live
+connection is refused. The `streamgl-viz` log shows
+`socket origin rejected (set CORS_ALLOWED_ORIGINS for cross-origin clients)` with the `origin`, `host` and
+`xForwardedHost` it saw. Fix it by preserving `Host` (or sending `X-Forwarded-Host`) at the proxy, or by
+adding the public origin, for example `https://graphistry.example.com`, to `CORS_ALLOWED_ORIGINS`.
+
 ## Maps / Geospatial
 
 Enable Kepler.gl-based geospatial map visualizations.
