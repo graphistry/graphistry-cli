@@ -300,6 +300,12 @@ connection is refused. The `streamgl-viz` log shows
 `xForwardedHost` it saw. Fix it by preserving `Host` (or sending `X-Forwarded-Host`) at the proxy, or by
 adding the public origin, for example `https://graphistry.example.com`, to `CORS_ALLOWED_ORIGINS`.
 
+If that frontend proxy rewrites `Host`, Caddy must also trust it before it honors the proxy's
+`X-Forwarded-Host`. In Compose, add `trusted_proxies` to Caddy's `reverse_proxy nginx:80` route in
+`data/config/Caddyfile`; in Helm, configure `caddy.tls.mode=external` (or the equivalent trusted-proxy
+range) so Caddy trusts the upstream/private addresses. Without that trust, Caddy overwrites the
+forwarded host with the internal `Host` it received and the socket still fails despite the proxy fix.
+
 ## Maps / Geospatial
 
 Enable Kepler.gl-based geospatial map visualizations.
